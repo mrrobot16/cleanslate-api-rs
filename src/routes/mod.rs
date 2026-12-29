@@ -9,7 +9,10 @@ use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::middleware;
 use axum::routing::{get, post};
-use tower_http::trace::TraceLayer;
+use tower_http::trace::{
+    DefaultMakeSpan, DefaultOnFailure, DefaultOnRequest, DefaultOnResponse, TraceLayer,
+};
+use tracing::Level;
 
 use crate::auth::{AuthToken, require_bearer_auth};
 use crate::repo::TrackerRepository;
@@ -38,10 +41,16 @@ pub fn build_router(state: AppState) -> Router {
             state.max_audio_bytes.saturating_add(2 * 1024 * 1024),
         ));
 
+    let trace_layer = TraceLayer::new_for_http()
+        .make_span_with(DefaultMakeSpan::new().level(Level::INFO))
+        .on_request(DefaultOnRequest::new().level(Level::INFO))
+        .on_response(DefaultOnResponse::new().level(Level::INFO))
+        .on_failure(DefaultOnFailure::new().level(Level::ERROR));
+
     Router::new()
         .route("/health", get(health::health))
         .route("/health/live", get(health::health_live))
         .merge(protected)
-        .layer(TraceLayer::new_for_http())
+        .layer(trace_layer)
         .with_state(state)
 }
