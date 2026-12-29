@@ -5,7 +5,9 @@ edition = "2024"
 rust-version = "1.85"
 
 [dependencies]
+async-trait = "0.1"
 axum = { version = "0.8", features = ["multipart"] }
+base64 = "0.22"
 bson = { version = "2", features = ["chrono-0_4"] }
 chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
@@ -19,3 +21,7 @@ tower-http = { version = "0.6", features = ["trace", "limit"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 uuid = { version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }

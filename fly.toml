@@ -1,12 +1,12 @@
-app = "watch-tracker-api" # Replace with your unique Fly app name
-primary_region = "ewr"
+app = "cleanslate-api-rs"
+primary_region = "iad"
 
 [build]
   dockerfile = "Dockerfile"
 
 [env]
   PORT = "8080"
-  MONGODB_DB_NAME = "watch_tracker"
+  MONGODB_DB_NAME = "cleanslate-db"
   LLM_API_BASE_URL = "https://generativelanguage.googleapis.com"
   LLM_MODEL = "gemini-2.5-flash"
   MAX_AUDIO_BYTES = "5242880"
