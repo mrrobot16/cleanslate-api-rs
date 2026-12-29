@@ -112,6 +112,15 @@ impl LlmClient for MockLlm {
     ) -> Result<LlmFoodProposal, AppError> {
         Ok(self.proposal.clone())
     }
+
+    async fn parse_food_text(
+        &self,
+        _text: &str,
+        _recorded_at: DateTime<Utc>,
+        _timezone: Option<&str>,
+    ) -> Result<LlmFoodProposal, AppError> {
+        Ok(self.proposal.clone())
+    }
 }
 
 fn default_proposal(eaten_at: Option<String>) -> LlmFoodProposal {

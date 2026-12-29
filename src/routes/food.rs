@@ -1,11 +1,44 @@
 use axum::Json;
 use axum::extract::{Multipart, State};
 use chrono::{DateTime, Utc};
+use serde::Deserialize;
 use uuid::Uuid;
 
 use crate::domain::food::{FoodParseResponse, validate_food_proposal};
 use crate::error::AppError;
 use crate::routes::AppState;
+
+#[derive(Debug, Deserialize)]
+pub struct FoodTextRequest {
+    pub client_id: Option<Uuid>,
+    pub text: String,
+    pub recorded_at: Option<DateTime<Utc>>,
+    pub timezone: Option<String>,
+}
+
+pub async fn parse_food_text(
+    State(state): State<AppState>,
+    Json(req): Json<FoodTextRequest>,
+) -> Result<Json<FoodParseResponse>, AppError> {
+    let text = req.text.trim();
+    if text.is_empty() {
+        return Err(AppError::BadRequest("text must not be empty".into()));
+    }
+
+    let now = Utc::now();
+    let client_id = req.client_id.unwrap_or_else(Uuid::new_v4);
+    let recorded_at = req.recorded_at.unwrap_or(now);
+
+    let proposal = state
+        .llm
+        .parse_food_text(text, recorded_at, req.timezone.as_deref())
+        .await?;
+
+    let (doc, response) = validate_food_proposal(client_id, recorded_at, proposal, now)?;
+    state.repo.upsert_food_entry(&doc).await?;
+
+    Ok(Json(response))
+}
 
 pub async fn parse_food(
     State(state): State<AppState>,

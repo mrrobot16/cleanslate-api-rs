@@ -27,6 +27,7 @@ pub struct AppState {
 pub fn build_router(state: AppState) -> Router {
     let protected = Router::new()
         .route("/api/v1/food/parse", post(food::parse_food))
+        .route("/api/v1/food/text", post(food::parse_food_text))
         .route("/api/v1/sync/batch", post(sync::sync_batch))
         .layer(middleware::from_fn_with_state(
             state.auth_token.clone(),

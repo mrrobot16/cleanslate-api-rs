@@ -16,6 +16,13 @@ pub trait LlmClient: Send + Sync {
         recorded_at: DateTime<Utc>,
         timezone: Option<&str>,
     ) -> Result<LlmFoodProposal, AppError>;
+
+    async fn parse_food_text(
+        &self,
+        text: &str,
+        recorded_at: DateTime<Utc>,
+        timezone: Option<&str>,
+    ) -> Result<LlmFoodProposal, AppError>;
 }
 
 #[derive(Clone)]
@@ -112,6 +119,72 @@ impl LlmClient for GeminiLlmClient {
             let text = resp.text().await.unwrap_or_default();
             return Err(AppError::UpstreamLlm(format!(
                 "upstream returned {status}: {text}"
+            )));
+        }
+
+        let parsed: GeminiResponse = resp
+            .json()
+            .await
+            .map_err(|e| AppError::UpstreamLlm(format!("invalid response envelope: {e}")))?;
+
+        let raw_json = parsed
+            .candidates
+            .and_then(|mut c| c.pop())
+            .and_then(|c| c.content)
+            .and_then(|c| c.parts)
+            .and_then(|parts| parts.into_iter().find_map(|p| p.text))
+            .ok_or_else(|| AppError::UpstreamLlm("empty candidate text from llm".into()))?;
+
+        serde_json::from_str::<LlmFoodProposal>(&raw_json)
+            .map_err(|e| AppError::UpstreamLlm(format!("invalid proposal json: {e}")))
+    }
+
+    async fn parse_food_text(
+        &self,
+        text: &str,
+        recorded_at: DateTime<Utc>,
+        timezone: Option<&str>,
+    ) -> Result<LlmFoodProposal, AppError> {
+        let tz = timezone.unwrap_or("UTC");
+        let prompt = format!(
+            "Parse the following meal note and return ONLY valid JSON matching this schema:\n\
+             {{\"raw_transcript\": string, \"summary\": string, \"eaten_at\": RFC3339 UTC timestamp string or null, \"estimated_calories\": number, \"items\": [{{\"name\": string, \"quantity\": string, \"calories\": number}}]}}.\n\
+             The note was logged at {recorded_at} (user timezone: {tz}). \
+             Set raw_transcript to the original meal note. If a time is mentioned, compute eaten_at in UTC RFC3339; otherwise set eaten_at to null.\n\n\
+             Meal note:\n{text}",
+            recorded_at = recorded_at.to_rfc3339(),
+        );
+
+        let body = json!({
+            "contents": [{
+                "parts": [
+                    { "text": prompt }
+                ]
+            }],
+            "generationConfig": {
+                "responseMimeType": "application/json"
+            }
+        });
+
+        let url = format!(
+            "{}/v1beta/models/{}:generateContent",
+            self.base_url, self.model
+        );
+
+        let resp = self
+            .http
+            .post(&url)
+            .query(&[("key", &self.api_key)])
+            .json(&body)
+            .send()
+            .await
+            .map_err(|e| AppError::UpstreamLlm(format!("request failed: {e}")))?;
+
+        if !resp.status().is_success() {
+            let status = resp.status();
+            let err_text = resp.text().await.unwrap_or_default();
+            return Err(AppError::UpstreamLlm(format!(
+                "upstream returned {status}: {err_text}"
             )));
         }
 
