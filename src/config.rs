@@ -39,7 +39,7 @@ impl Config {
         let mongodb_db_name = env::var("MONGODB_DB_NAME")
             .ok()
             .filter(|s| !s.trim().is_empty())
-            .unwrap_or_else(|| "watch_tracker".to_string());
+            .unwrap_or_else(|| "cleanslate-db".to_string());
 
         let llm_api_key = required_non_empty("LLM_API_KEY")?;
         let llm_api_base_url = env::var("LLM_API_BASE_URL")

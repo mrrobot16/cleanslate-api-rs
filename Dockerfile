@@ -17,10 +17,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && rm -rf /var/lib/apt/lists/* \
     && useradd -r -u 10001 appuser
 
-COPY --from=builder /app/target/release/watch-tracker-api /usr/local/bin/watch-tracker-api
+COPY --from=builder /app/target/release/cleanslate-api-rs /usr/local/bin/cleanslate-api-rs
 
 USER appuser
 ENV PORT=8080
 EXPOSE 8080
 
-CMD ["/usr/local/bin/watch-tracker-api"]
+CMD ["/usr/local/bin/cleanslate-api-rs"]

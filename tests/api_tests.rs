@@ -7,21 +7,21 @@ use async_trait::async_trait;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use chrono::{DateTime, Utc};
+use cleanslate_api_rs::auth::AuthToken;
+use cleanslate_api_rs::domain::events::{
+    BatchSyncResponse, QuickActionLogDoc, SleepSessionDoc, WaterLogDoc,
+};
+use cleanslate_api_rs::domain::food::{
+    FoodEntryDoc, FoodParseResponse, LlmFoodItem, LlmFoodProposal,
+};
+use cleanslate_api_rs::error::AppError;
+use cleanslate_api_rs::repo::TrackerRepository;
+use cleanslate_api_rs::routes::{AppState, build_router};
+use cleanslate_api_rs::services::llm::LlmClient;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 use uuid::Uuid;
-use watch_tracker_api::auth::AuthToken;
-use watch_tracker_api::domain::events::{
-    BatchSyncResponse, QuickActionLogDoc, SleepSessionDoc, WaterLogDoc,
-};
-use watch_tracker_api::domain::food::{
-    FoodEntryDoc, FoodParseResponse, LlmFoodItem, LlmFoodProposal,
-};
-use watch_tracker_api::error::AppError;
-use watch_tracker_api::repo::TrackerRepository;
-use watch_tracker_api::routes::{AppState, build_router};
-use watch_tracker_api::services::llm::LlmClient;
 
 const TEST_TOKEN: &str = "test-watch-token-123";
 

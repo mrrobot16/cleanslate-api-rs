@@ -1,20 +1,20 @@
 use std::sync::Arc;
 use std::time::Instant;
 
+use cleanslate_api_rs::auth::AuthToken;
+use cleanslate_api_rs::config::Config;
+use cleanslate_api_rs::repo::mongo::MongoTrackerRepo;
+use cleanslate_api_rs::routes::{AppState, build_router};
+use cleanslate_api_rs::services::llm::GeminiLlmClient;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
-use watch_tracker_api::auth::AuthToken;
-use watch_tracker_api::config::Config;
-use watch_tracker_api::repo::mongo::MongoTrackerRepo;
-use watch_tracker_api::routes::{AppState, build_router};
-use watch_tracker_api::services::llm::GeminiLlmClient;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt()
         .with_env_filter(
             EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| EnvFilter::new("info,watch_tracker_api=debug")),
+                .unwrap_or_else(|_| EnvFilter::new("info,cleanslate_api_rs=debug")),
         )
         .init();
 
