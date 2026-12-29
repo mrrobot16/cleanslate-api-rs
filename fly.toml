@@ -1,32 +1,37 @@
-app = "cleanslate-api-rs"
-primary_region = "iad"
+# fly.toml app configuration file generated for cleanslate-api-rs on 2026-12-29T03:09:20Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'cleanslate-api-rs'
+primary_region = 'iad'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
 
 [env]
-  PORT = "8080"
-  MONGODB_DB_NAME = "cleanslate-db"
-  LLM_API_BASE_URL = "https://generativelanguage.googleapis.com"
-  LLM_MODEL = "gemini-2.5-flash"
-  MAX_AUDIO_BYTES = "5242880"
+  LLM_API_BASE_URL = 'https://generativelanguage.googleapis.com'
+  LLM_MODEL = 'gemini-2.5-flash'
+  MAX_AUDIO_BYTES = '5242880'
+  MONGODB_DB_NAME = 'cleanslate-db'
+  PORT = '8080'
 
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
-  processes = ["app"]
+  processes = ['app']
 
   [[http_service.checks]]
-    grace_period = "10s"
-    interval = "30s"
-    method = "GET"
-    timeout = "5s"
-    path = "/health"
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '10s'
+    method = 'GET'
+    path = '/health'
 
 [[vm]]
-  memory = "256mb"
-  cpu_kind = "shared"
+  memory = '256mb'
+  cpu_kind = 'shared'
   cpus = 1
