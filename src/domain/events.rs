@@ -82,6 +82,37 @@ pub struct BatchSyncResponse {
     pub synced_action_ids: Vec<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct SnapshotWaterLog {
+    pub client_id: String,
+    pub timestamp: DateTime<Utc>,
+    pub sip_size: SipSize,
+    pub volume_ml: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct SnapshotSleepSession {
+    pub client_id: String,
+    pub start_time: DateTime<Utc>,
+    pub end_time: Option<DateTime<Utc>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct SnapshotQuickActionLog {
+    pub client_id: String,
+    pub action_id: String,
+    pub action_name: String,
+    pub timestamp: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct SyncSnapshotResponse {
+    pub water_logs: Vec<SnapshotWaterLog>,
+    pub sleep_sessions: Vec<SnapshotSleepSession>,
+    pub quick_action_logs: Vec<SnapshotQuickActionLog>,
+    pub food_entries: Vec<crate::domain::food::FoodParseResponse>,
+}
+
 #[derive(Debug, Clone)]
 pub struct ValidatedBatchSync {
     pub water_logs: Vec<WaterLogDoc>,

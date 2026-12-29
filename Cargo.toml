@@ -11,6 +11,7 @@ base64 = "0.22"
 bson = { version = "2", features = ["chrono-0_4"] }
 chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
+futures-util = "0.3"
 mongodb = "3"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "multipart"] }
 serde = { version = "1", features = ["derive"] }

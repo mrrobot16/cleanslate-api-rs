@@ -9,7 +9,8 @@ use axum::http::{Request, StatusCode, header};
 use chrono::{DateTime, Utc};
 use cleanslate_api_rs::auth::AuthToken;
 use cleanslate_api_rs::domain::events::{
-    BatchSyncResponse, QuickActionLogDoc, SleepSessionDoc, WaterLogDoc,
+    BatchSyncResponse, QuickActionLogDoc, SleepSessionDoc, SnapshotQuickActionLog,
+    SnapshotSleepSession, SnapshotWaterLog, SyncSnapshotResponse, WaterLogDoc,
 };
 use cleanslate_api_rs::domain::food::{
     FoodEntryDoc, FoodParseResponse, LlmFoodItem, LlmFoodProposal,
@@ -95,6 +96,67 @@ impl TrackerRepository for MockRepo {
             ids.push(doc.client_id.clone());
         }
         Ok(ids)
+    }
+
+    async fn fetch_snapshot(
+        &self,
+        _since: DateTime<Utc>,
+    ) -> Result<SyncSnapshotResponse, AppError> {
+        let water_logs = self
+            .water_logs
+            .lock()
+            .unwrap()
+            .values()
+            .map(|d| SnapshotWaterLog {
+                client_id: d.client_id.clone(),
+                timestamp: d.timestamp.to_chrono(),
+                sip_size: d.sip_size,
+                volume_ml: d.volume_ml,
+            })
+            .collect();
+        let sleep_sessions = self
+            .sleep_sessions
+            .lock()
+            .unwrap()
+            .values()
+            .map(|d| SnapshotSleepSession {
+                client_id: d.client_id.clone(),
+                start_time: d.start_time.to_chrono(),
+                end_time: d.end_time.map(|t| t.to_chrono()),
+            })
+            .collect();
+        let quick_action_logs = self
+            .quick_action_logs
+            .lock()
+            .unwrap()
+            .values()
+            .map(|d| SnapshotQuickActionLog {
+                client_id: d.client_id.clone(),
+                action_id: d.action_id.clone(),
+                action_name: d.action_name.clone(),
+                timestamp: d.timestamp.to_chrono(),
+            })
+            .collect();
+        let food_entries = self
+            .food_entries
+            .lock()
+            .unwrap()
+            .values()
+            .map(|d| FoodParseResponse {
+                client_id: d.client_id.clone(),
+                raw_transcript: d.raw_transcript.clone(),
+                summary: d.summary.clone(),
+                eaten_at: d.eaten_at.to_chrono(),
+                estimated_calories: d.estimated_calories,
+                items: d.items.clone(),
+            })
+            .collect();
+        Ok(SyncSnapshotResponse {
+            water_logs,
+            sleep_sessions,
+            quick_action_logs,
+            food_entries,
+        })
     }
 }
 

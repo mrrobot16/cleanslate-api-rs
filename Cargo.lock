@@ -242,6 +242,7 @@ dependencies = [
  "bson",
  "chrono",
  "dotenvy",
+ "futures-util",
  "http-body-util",
  "mongodb",
  "reqwest",

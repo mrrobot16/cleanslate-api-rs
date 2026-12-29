@@ -32,6 +32,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/v1/food/parse", post(food::parse_food))
         .route("/api/v1/food/text", post(food::parse_food_text))
         .route("/api/v1/sync/batch", post(sync::sync_batch))
+        .route("/api/v1/sync/snapshot", get(sync::sync_snapshot))
         .layer(middleware::from_fn_with_state(
             state.auth_token.clone(),
             require_bearer_auth,
